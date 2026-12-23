@@ -1,0 +1,39 @@
+{
+ "name": "TOEIC ETS 2027 · Ms. Ngọc Huyền",
+ "short_name": "ETS 2027",
+ "description": "10 đề TOEIC ETS 2027 – Listening & Reading, giải thích tiếng Việt",
+ "id": "/ets2027-toeic/",
+ "start_url": "/ets2027-toeic/",
+ "scope": "/ets2027-toeic/",
+ "display": "standalone",
+ "orientation": "portrait",
+ "lang": "vi",
+ "background_color": "#FFF7FA",
+ "theme_color": "#C41F63",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

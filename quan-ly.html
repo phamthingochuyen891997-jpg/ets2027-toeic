@@ -1,0 +1,51 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản lý · ETS 2027</title><meta name="robots" content="noindex"><style>
+:root{--bg:#FFF7FA;--card:#FFFFFF;--ink:#36141F;--muted:#85596B;--line:#F1CEDB;--accent:#C41F63;--deep:#8E1446;--bad:#B4232C;--ok:#1E7A4D;--soft:#F7E4E2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}.mark{width:52px;height:52px;border-radius:14px;overflow:hidden;flex:none;box-shadow:0 0 0 1px #F0E2DA}.mark svg{display:block}
+.lw{font:800 1.5rem/1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:-.015em;color:#1E3F3C;display:flex;align-items:center;gap:8px}.lw span{color:#E8566F}.lw b{font:700 .7rem/1 "Be Vietnam Pro",system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#1E5C58;border-radius:999px;padding:4px 9px}
+h1{font:700 .98rem "Be Vietnam Pro",system-ui,sans-serif;margin:5px 0 0;color:#1E5C58}header small{display:block;color:var(--muted)}header .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 4px 18px rgba(47,93,90,.08)}
+h2{font:800 1.05rem "Be Vietnam Pro",system-ui,sans-serif;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{display:grid;gap:4px;font-weight:600;font-size:.85rem}
+input,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+textarea{min-height:90px}
+.btn{font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px 18px;background:var(--accent);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}.btn.sm{padding:5px 12px;font-size:.85rem}
+.btn:disabled{opacity:.55}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.msg{font-size:.9rem;min-height:1.2em}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:linear-gradient(135deg,var(--deep),var(--accent));color:#fff;border-radius:16px;padding:14px}.stat b{display:block;font-size:1.5rem}.stat span{font-size:.85rem;opacity:.9}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:600;font-size:.8rem}
+td .e{font-weight:600;word-break:break-all}td .n{color:var(--muted);font-size:.83rem}
+.tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:700}.tag.on{background:#E3F4EA;color:var(--ok)}.tag.off{background:#FBE3E5;color:var(--bad)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.login{max-width:400px;margin:60px auto}
+.hide{display:none}
+.tip{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:.88rem;color:var(--deep)}
+@media (max-width:640px){th:nth-child(3),td:nth-child(3){display:none}.pt th:nth-child(3),.pt td:nth-child(3){display:table-cell}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&display=swap"><link rel="icon" type="image/png" href="icons/favicon.png"></head><body><div class="wrap" style="max-width:640px">
+<header><img src="icons/icon-192.png" alt="" style="width:52px;height:52px;border-radius:14px"><div><div class="lw" style="color:#8E1446">ETS 2027</div><h1 style="color:#C41F63">Trang quản lý</h1></div><span class="sp"></span><button class="btn ghost sm hide" id="out">Đăng xuất</button></header>
+<div id="loginBox" class="card login"><h2>Đăng nhập giáo viên</h2><p style="color:var(--muted);font-size:.9rem;margin-top:0">Dùng tài khoản giáo viên của trang My English Workspace (email + mật khẩu).</p>
+<form id="lf"><label>Email<input id="le" type="email" required autocomplete="username"></label><label style="margin-top:8px">Mật khẩu<input id="lp" type="password" required autocomplete="current-password"></label><div class="row"><button class="btn" id="lb">Đăng nhập</button></div><div class="msg bad" id="lm"></div></form></div>
+<div id="app" class="hide">
+<div class="card"><h2>Mã giải mã đề ETS 2027</h2><p id="ks" style="margin-top:0">Đang kiểm tra…</p><div class="row"><input id="kc" placeholder="Dán mã vào đây" autocomplete="off" style="max-width:340px"><button class="btn" id="kb">Lưu mã</button></div><div class="msg" id="km" style="margin-top:8px"></div></div>
+<div class="card"><h2>Học viên</h2><p style="margin-top:0">Đề ETS 2027 dùng chung danh sách với ETS 2025. Học viên đang hoạt động ở ETS 2025 hoặc lớp TOEIC Online 500+ đăng nhập là vào được. Khóa em nào ở đó thì em đó cũng không vào được đây.</p><a class="btn ghost" style="text-decoration:none;display:inline-block" href="https://phamthingochuyen891997-jpg.github.io/ets2025-toeic/quan-ly.html">Mở danh sách học viên</a></div>
+</div></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyACo9wh9u1VZdBKh3cNVfdO7L3qZ_aOIsI",authDomain:"my-english-workspace-cf8d7.firebaseapp.com",projectId:"my-english-workspace-cf8d7",storageBucket:"my-english-workspace-cf8d7.firebasestorage.app",messagingSenderId:"989721870907",appId:"1:989721870907:web:e25d3c69a8e682d399d21e"}),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),REF=doc(db,"ets_secret","ets2027");
+const SALT="Bg8Fl8tXstQ++kGOSprQmQ==",CHECK="pnv/0Ri7sCeIHqCD.5wx1E3A9W8ablMvvvbHPEx0Sq3oUUg==",b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function good(c){try{const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(SALT),iterations:150000,hash:"SHA-256"},await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveKey"]),{name:"AES-GCM",length:256},false,["decrypt"]);const [i,t]=CHECK.split(".");await crypto.subtle.decrypt({name:"AES-GCM",iv:b(i)},k,b(t));return true}catch(e){return false}}
+$("lf").onsubmit=async e=>{e.preventDefault();$("lb").disabled=true;$("lm").textContent="";try{await signInWithEmailAndPassword(auth,$("le").value.trim(),$("lp").value)}catch(x){$("lm").textContent=x.code==="auth/network-request-failed"?"Mất mạng, cô thử lại.":"Sai email hoặc mật khẩu."}$("lb").disabled=false};
+$("out").onclick=()=>signOut(auth);
+onAuthStateChanged(auth,async u=>{const v=x=>{$("loginBox").classList.toggle("hide",x);$("app").classList.toggle("hide",!x);$("out").classList.toggle("hide",!x)};if(!u)return v(false);
+ try{const p=await getDoc(doc(db,"users",u.uid));if(!p.exists()||p.data().role!=="teacher")throw 0}catch(e){$("lm").textContent="Tài khoản này không phải giáo viên.";await signOut(auth);return}v(true);state()});
+async function state(){try{const s=await getDoc(REF);$("ks").textContent=!s.exists()?"Chưa cài mã, học viên chưa mở được đề.":await good(s.data().code)?"Đã cài mã, học viên mở được đề.":"Mã đang lưu không đúng, cô dán lại."}catch(e){$("ks").textContent="Không đọc được cài đặt ("+e.code+")."}}
+$("kb").onclick=async()=>{const c=$("kc").value.trim(),m=$("km");m.className="msg bad";m.textContent="Đang kiểm tra…";if(!await good(c)){m.textContent="Mã chưa đúng. Cô chép lại đúng dòng mã, không thừa chữ.";return}
+ try{await setDoc(REF,{code:c,updatedAt:serverTimestamp()});$("kc").value="";m.className="msg ok";m.textContent="Đã lưu.";state()}catch(e){m.textContent="Không lưu được ("+e.code+")."}};
+</script></body></html>
