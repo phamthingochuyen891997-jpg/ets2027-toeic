@@ -24,7 +24,7 @@ h1{font-size:1.5rem;margin:12px 0 4px;letter-spacing:-.01em}p{margin:0 0 14px;co
 <div class="box" id="box"><img class="logo" src="icons/icon-192.png" alt=""><div class="wait" style="margin-top:12px">Đang mở trang…</div></div>
 <script>
 (function(){
-const SALT="Bg8Fl8tXstQ++kGOSprQmQ==", ITER=150000, CHECK="AzF1dezMEpuN6qiN.zq6WyS1ne6T7r9czfzJVJP4lehyFFA==";
+const SALT="Bg8Fl8tXstQ++kGOSprQmQ==", ITER=150000, CHECK="3qyxJku0kWZU5M5b.qn6wtNTjCqANRf8qJlRk3kw4hsm/aw==";
 const CFG={apiKey:"AIzaSyACo9wh9u1VZdBKh3cNVfdO7L3qZ_aOIsI",authDomain:"my-english-workspace-cf8d7.firebaseapp.com",projectId:"my-english-workspace-cf8d7",storageBucket:"my-english-workspace-cf8d7.firebasestorage.app",messagingSenderId:"989721870907",appId:"1:989721870907:web:e25d3c69a8e682d399d21e"};
 const G="https://www.gstatic.com/firebasejs/10.12.2/";
 const ZALO="0779 693 605", RECHECK=20*60*1000;
@@ -40,7 +40,7 @@ async function pull(name,raw,on){const r=await fetch("d/"+name+".enc",{cache:"no
   const buf=new Uint8Array(await new Blob(parts).arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:buf.subarray(0,12)},await imp(raw),buf.subarray(12))}
 const PICK=(/[?&]b=((?:listening|reading)-(?:10|[1-9]))(?:&|$)/.exec(location.search)||[])[1];
 function hub(){const g=JSON.parse(st.get("etsg27")||"{}");box().className="box hub";
-  box().innerHTML=`<h1>TOEIC ETS 2027</h1><p>Listening có luyện đề, nghe từng câu, điền từ, chép chính tả, từ vựng và thi thật. Reading có luyện tập và thi thật.</p>`+Array.from({length:10},(_,i)=>i+1).map(n=>`<div class="t"><h2>Test ${n}</h2><a class="l" href="?b=listening-${n}">Listening</a><a class="r" href="?b=reading-${n}">Reading</a></div>`).join("")+`<div class="foot"><span>${esc(g.n||"")}${g.e&&g.e!==g.n?" · "+esc(g.e):""}</span>${g.t?'<a href="quan-ly.html">Quản lý</a>':""}<a href="?dangxuat=1">Đăng xuất</a></div>`}
+  box().innerHTML=`<h1>TOEIC ETS 2027</h1><p>Listening có luyện đề, nghe từng câu, điền từ, chép chính tả, từ vựng và thi thật. Reading có dịch, giải thích, từ vựng, chế độ học sinh/giáo viên và đồng hồ 75 phút.</p>`+Array.from({length:10},(_,i)=>i+1).map(n=>`<div class="t"><h2>Test ${n}</h2><a class="l" href="?b=listening-${n}">Listening</a><a class="r" href="?b=reading-${n}">Reading</a></div>`).join("")+`<div class="foot"><span>${esc(g.n||"")}${g.e&&g.e!==g.n?" · "+esc(g.e):""}</span>${g.t?'<a href="quan-ly.html">Quản lý</a>':""}<a href="?dangxuat=1">Đăng xuất</a></div>`}
 async function open(){
   if(!PICK){hub();return}
   const raw=b64(JSON.parse(st.get("etsg27")).k),[k,n]=PICK.split("-");
@@ -76,7 +76,7 @@ function errMsg(e){const c=e&&e.code||"";
   if(c==="auth/too-many-requests")return "Em thử quá nhiều lần. Đợi vài phút rồi thử lại nhé.";
   return "Chưa đăng nhập được (mã lỗi: "+esc(c||"không rõ")+"). Em tải lại trang thử lại, hoặc chụp màn hình gửi cô qua Zalo.";}
 function loginView(msg,force){
-  box().innerHTML=`${LOGO}<h1>TOEIC ETS 2027</h1><p>10 đề Listening &amp; Reading · Luyện tập và Thi thật, có audio và giải thích tiếng Việt.<br>Đăng nhập bằng <b>đúng Gmail em đã đăng ký</b> với cô.</p>${inappHTML(force)}
+  box().innerHTML=`${LOGO}<h1>TOEIC ETS 2027</h1><p>10 đề Listening &amp; Reading · có audio, dịch, giải thích và từ vựng tiếng Việt.<br>Đăng nhập bằng <b>đúng Gmail em đã đăng ký</b> với cô.</p>${inappHTML(force)}
   <button class="gbtn" id="gg">${G_ICON}<span>Đăng nhập bằng Google</span></button><div class="err" id="err">${msg||""}</div>
   <div class="save">📱 Bài làm và ghi chú chỉ lưu trên máy em đang dùng, đổi máy sẽ không thấy lại.</div>
   <div class="alt"><a href="https://zalo.me/0779693605" target="_blank" rel="noopener">Zalo cô Huyền</a></div>`;

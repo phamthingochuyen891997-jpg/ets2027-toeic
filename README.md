@@ -1,6 +1,6 @@
 # TOEIC ETS 2027 · Ms. Ngọc Huyền
 
-10 đề Listening và Reading, có Luyện tập và Thi thật. Chỉ dùng trong lớp.
+10 đề Listening và Reading theo định dạng ETS 2026. Chỉ dùng trong lớp.
 
 - `index.html`: đăng nhập Google, rồi hiện danh sách 10 đề.
 - `quan-ly.html`: giáo viên cài mã giải mã.
