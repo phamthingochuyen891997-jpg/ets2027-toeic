@@ -35,14 +35,14 @@ td .e{font-weight:600;word-break:break-all}td .n{color:var(--muted);font-size:.8
 <div class="card"><h2>Học viên</h2><p style="margin-top:0">Đề ETS 2027 dùng chung danh sách với ETS 2025. Học viên đang hoạt động ở ETS 2025 hoặc lớp TOEIC Online 500+ đăng nhập là vào được. Khóa em nào ở đó thì em đó cũng không vào được đây.</p><a class="btn ghost" style="text-decoration:none;display:inline-block" href="https://phamthingochuyen891997-jpg.github.io/ets2025-toeic/quan-ly.html">Mở danh sách học viên</a></div>
 <div class="card"><h2>Tiến độ và chuỗi ngày học</h2><p id="ps" style="margin-top:0">Đang tải…</p><div style="overflow-x:auto"><table id="pt" class="hide"><thead><tr><th>Học viên</th><th>Chuỗi</th><th>Học gần nhất</th><th>Listening</th><th>Reading</th><th>Mail nhắc</th></tr></thead><tbody id="pb"></tbody></table></div><div class="row" style="margin-top:10px"><button class="btn ghost sm" id="pr">Tải lại</button><a class="btn sm hide" id="pm" style="text-decoration:none;display:none" target="_blank" rel="noopener">Soạn mail cho các em nghỉ từ 3 ngày</a></div></div>
 <div class="card"><h2>Cài đặt một lần</h2><p style="margin-top:0">Cô làm trên máy tính, khoảng 5 phút. Làm xong phần 1 thì tiến độ mới lưu theo Gmail, xong phần 2 thì mail nhắc mới tự gửi.</p>
-<h3 style="margin:14px 0 6px">1. Rules Firebase: lưu tiến độ</h3><ol style="line-height:1.7;margin-top:0;padding-left:22px"><li>Bấm <b>Chép Rules</b>, rồi <a href="https://console.firebase.google.com/project/my-english-workspace-cf8d7/firestore/rules" target="_blank" rel="noopener">mở trang Rules</a>.</li><li>Bấm Cmd+F, tìm <b>match /ets_students/</b>. Đặt con trỏ ngay trước dòng đó, dán vào, rồi xuống dòng. Các dòng cũ cô giữ nguyên.</li><li>Bấm <b>Publish</b>. Báo lỗi đỏ thì đừng Publish, chụp màn hình gửi Claude.</li></ol><button class="btn sm" data-cp="c1">Chép Rules</button><pre id="c1" class="hide">    // ===== TOEIC ETS 2027: tiến độ, chuỗi ngày học =====
+<p><b>Đã cài xong ngày 24/12/2026.</b> Cô không cần làm lại, phần dưới chỉ để dự phòng.</p><h3 style="margin:14px 0 6px">1. Rules Firebase: lưu tiến độ</h3><ol style="line-height:1.7;margin-top:0;padding-left:22px"><li>Bấm <b>Chép Rules</b>, rồi <a href="https://console.firebase.google.com/project/my-english-workspace-cf8d7/firestore/rules" target="_blank" rel="noopener">mở trang Rules</a>.</li><li>Bấm Cmd+F, tìm <b>match /ets_students/</b>. Đặt con trỏ ngay trước dòng đó, dán vào, rồi xuống dòng. Các dòng cũ cô giữ nguyên.</li><li>Bấm <b>Publish</b>. Báo lỗi đỏ thì đừng Publish, chụp màn hình gửi Claude.</li></ol><button class="btn sm" data-cp="c1">Chép Rules</button><pre id="c1" class="hide">    // ===== TOEIC ETS 2027: tiến độ, chuỗi ngày học =====
     match /ets27_progress/{email} {
-      allow read: if etsTeacher() || (request.auth != null &amp;&amp; etsMail() == email);
-      allow create, update: if request.auth != null &amp;&amp; etsMail() == email &amp;&amp; (etsActive() || etsTeacher());
+      allow read: if etsTeacher() || (request.auth != null &amp;&amp; bpMail() == email);
+      allow create, update: if request.auth != null &amp;&amp; bpMail() == email &amp;&amp; (etsActive() || etsTeacher());
       allow delete: if etsTeacher();
       match /data/{d} {
-        allow read: if etsTeacher() || (request.auth != null &amp;&amp; etsMail() == email);
-        allow create, update: if request.auth != null &amp;&amp; etsMail() == email &amp;&amp; (etsActive() || etsTeacher());
+        allow read: if etsTeacher() || (request.auth != null &amp;&amp; bpMail() == email);
+        allow create, update: if request.auth != null &amp;&amp; bpMail() == email &amp;&amp; (etsActive() || etsTeacher());
         allow delete: if etsTeacher();
       }
     }
