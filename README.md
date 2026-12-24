@@ -10,4 +10,4 @@
 1. **Settings → Pages →** Deploy from a branch **→ main / (root) → Save**. Link: `https://phamthingochuyen891997-jpg.github.io/ets2027-toeic/`
 2. Mở `quan-ly.html`, đăng nhập tài khoản giáo viên, dán mã, bấm **Lưu mã**.
 
-Không cần sửa Rules Firebase: dùng lại Rules và danh sách học viên của ETS 2025 (mã lưu ở `ets_secret/ets2027`).
+3. Dán Rules `ets27_progress` và cài mail nhắc học: làm theo mục **Cài đặt một lần** trong `quan-ly.html`. Danh sách học viên dùng chung với ETS 2025.

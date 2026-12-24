@@ -33,19 +33,142 @@ td .e{font-weight:600;word-break:break-all}td .n{color:var(--muted);font-size:.8
 <div id="app" class="hide">
 <div class="card"><h2>Mã giải mã đề ETS 2027</h2><p id="ks" style="margin-top:0">Đang kiểm tra…</p><div class="row"><input id="kc" placeholder="Dán mã vào đây" autocomplete="off" style="max-width:340px"><button class="btn" id="kb">Lưu mã</button></div><div class="msg" id="km" style="margin-top:8px"></div></div>
 <div class="card"><h2>Học viên</h2><p style="margin-top:0">Đề ETS 2027 dùng chung danh sách với ETS 2025. Học viên đang hoạt động ở ETS 2025 hoặc lớp TOEIC Online 500+ đăng nhập là vào được. Khóa em nào ở đó thì em đó cũng không vào được đây.</p><a class="btn ghost" style="text-decoration:none;display:inline-block" href="https://phamthingochuyen891997-jpg.github.io/ets2025-toeic/quan-ly.html">Mở danh sách học viên</a></div>
+<div class="card"><h2>Tiến độ và chuỗi ngày học</h2><p id="ps" style="margin-top:0">Đang tải…</p><div style="overflow-x:auto"><table id="pt" class="hide"><thead><tr><th>Học viên</th><th>Chuỗi</th><th>Học gần nhất</th><th>Listening</th><th>Reading</th><th>Mail nhắc</th></tr></thead><tbody id="pb"></tbody></table></div><div class="row" style="margin-top:10px"><button class="btn ghost sm" id="pr">Tải lại</button><a class="btn sm hide" id="pm" style="text-decoration:none;display:none" target="_blank" rel="noopener">Soạn mail cho các em nghỉ từ 3 ngày</a></div></div>
+<div class="card"><h2>Cài đặt một lần</h2><p style="margin-top:0">Cô làm trên máy tính, khoảng 5 phút. Làm xong phần 1 thì tiến độ mới lưu theo Gmail, xong phần 2 thì mail nhắc mới tự gửi.</p>
+<h3 style="margin:14px 0 6px">1. Rules Firebase: lưu tiến độ</h3><ol style="line-height:1.7;margin-top:0;padding-left:22px"><li>Bấm <b>Chép Rules</b>, rồi <a href="https://console.firebase.google.com/project/my-english-workspace-cf8d7/firestore/rules" target="_blank" rel="noopener">mở trang Rules</a>.</li><li>Bấm Cmd+F, tìm <b>match /ets_students/</b>. Đặt con trỏ ngay trước dòng đó, dán vào, rồi xuống dòng. Các dòng cũ cô giữ nguyên.</li><li>Bấm <b>Publish</b>. Báo lỗi đỏ thì đừng Publish, chụp màn hình gửi Claude.</li></ol><button class="btn sm" data-cp="c1">Chép Rules</button><pre id="c1" class="hide">    // ===== TOEIC ETS 2027: tiến độ, chuỗi ngày học =====
+    match /ets27_progress/{email} {
+      allow read: if etsTeacher() || (request.auth != null &amp;&amp; etsMail() == email);
+      allow create, update: if request.auth != null &amp;&amp; etsMail() == email &amp;&amp; (etsActive() || etsTeacher());
+      allow delete: if etsTeacher();
+      match /data/{d} {
+        allow read: if etsTeacher() || (request.auth != null &amp;&amp; etsMail() == email);
+        allow create, update: if request.auth != null &amp;&amp; etsMail() == email &amp;&amp; (etsActive() || etsTeacher());
+        allow delete: if etsTeacher();
+      }
+    }
+</pre>
+<h3 style="margin:22px 0 6px">2. Mail nhắc khi nghỉ 3 ngày</h3><ol style="line-height:1.7;margin-top:0;padding-left:22px"><li><a href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">Mở Apps Script</a>, đăng nhập đúng Gmail đang quản lý Firebase.</li><li>Bấm <b>Chép mã nhắc học</b>. Trong ô <b>Code.gs</b>, xóa hết rồi dán vào.</li><li>Bấm hình bánh răng (Project Settings), chọn ô <b>Show "appsscript.json" manifest file in editor</b>.</li><li>Quay lại Editor, mở <b>appsscript.json</b>. Bấm <b>Chép cấu hình</b>, xóa hết rồi dán vào. Bấm Cmd+S.</li><li>Mở lại Code.gs, chọn hàm <b>caiDat</b> ở thanh trên, bấm <b>Run</b>. Google hỏi quyền thì chọn Gmail của cô. Hiện "Google hasn't verified this app" thì bấm Advanced, rồi Go to…, rồi Allow. Đây là mã của chính cô.</li><li>Cô nhận được một mail thử là xong.</li></ol><div class="row"><button class="btn sm" data-cp="c2">Chép mã nhắc học</button><button class="btn sm" data-cp="c3">Chép cấu hình</button></div><pre id="c2" class="hide">// Nhắc học TOEIC ETS 2027 · Ms. Ngọc Huyền
+// Chạy hàm caiDat MỘT LẦN. Sau đó mỗi tối khoảng 19 giờ máy tự kiểm tra và gửi mail.
+var DU_AN = 'my-english-workspace-cf8d7';
+var MOC = [3, 7, 14];   // nghỉ tới ngày thứ mấy thì gửi mail
+var LINK = 'https://phamthingochuyen891997-jpg.github.io/ets2027-toeic/';
+
+function caiDat() {
+  docHet('ets27_progress');   // thử quyền đọc trước, lỗi thì dừng ở đây
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'nhacHoc') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('nhacHoc').timeBased().atHour(19).everyDays(1).create();
+  guiMail(Session.getEffectiveUser().getEmail(), 'cô Huyền (mail thử)', 3, 5);
+  Logger.log('XONG. Cô mở Gmail xem mail thử. Từ nay máy tự nhắc lúc khoảng 19 giờ mỗi ngày.');
+}
+
+function nhacHoc() {
+  var homNay = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  var hv = {};
+  ['t500_students', 'ets_students'].forEach(function (c) {
+    docHet(c).forEach(function (d) {
+      var het = d.until &amp;&amp; new Date(d.until).getTime() &lt; Date.now();
+      if (d.locked === true || het) return;
+      hv[d._id.toLowerCase()] = d.name || '';
+    });
+  });
+  var so = PropertiesService.getScriptProperties(), gui = 0;
+  docHet('ets27_progress').forEach(function (p) {
+    var mail = p._id.toLowerCase();
+    if (!(mail in hv) || p.gv === true || p.nhac === false || !p.last) return;
+    var nghi = soNgay(p.last, homNay), moc = 0;
+    MOC.forEach(function (m) { if (nghi &gt;= m) moc = m; });
+    if (!moc) return;
+    var dau = p.last + '|' + moc;
+    if (so.getProperty(mail) === dau) return;            // mốc này đã nhắc rồi
+    if (MailApp.getRemainingDailyQuota() &lt; 1) return;    // hết lượt mail trong ngày, mai gửi tiếp
+    try { guiMail(mail, hv[mail] || p.name || 'em', nghi, chuoi(p.days || [], p.last)); so.setProperty(mail, dau); gui++; }
+    catch (e) { Logger.log('Không gửi được cho ' + mail + ': ' + e); }
+  });
+  Logger.log('Đã gửi ' + gui + ' mail nhắc.');
+}
+
+function guiMail(mail, ten, nghi, chuoiCu) {
+  var t = String(ten).replace(/[&lt;&gt;&amp;]/g, '');
+  var dong = chuoiCu &gt; 1 ? 'Lần trước em giữ được chuỗi &lt;b&gt;' + chuoiCu + ' ngày&lt;/b&gt; liên tiếp, giờ mình bắt đầu chuỗi mới nhé.' : 'Em làm vài câu hôm nay để bắt đầu chuỗi ngày học nhé.';
+  var html = '&lt;div style="max-width:520px;margin:auto;font-family:Arial,sans-serif;font-size:16px;line-height:1.6;color:#2b1420"&gt;'
+    + '&lt;div style="background:#C41F63;color:#fff;border-radius:16px 16px 0 0;padding:18px 24px;font-size:20px;font-weight:bold"&gt;TOEIC ETS 2027 · Ms. Ngọc Huyền&lt;/div&gt;'
+    + '&lt;div style="border:1px solid #f3c6d8;border-top:0;border-radius:0 0 16px 16px;padding:22px 24px"&gt;'
+    + '&lt;p&gt;Chào ' + t + ',&lt;/p&gt;&lt;p&gt;Đã ' + nghi + ' ngày em chưa vào luyện đề. ' + dong + '&lt;/p&gt;'
+    + '&lt;p&gt;Em bận thì làm một đoạn Part 7 hoặc nghe vài câu Part 2 là được, khoảng 10 phút thôi.&lt;/p&gt;'
+    + '&lt;p style="text-align:center;margin:26px 0"&gt;&lt;a href="' + LINK + '" style="background:#C41F63;color:#fff;text-decoration:none;padding:14px 28px;border-radius:999px;font-weight:bold"&gt;Vào học tiếp&lt;/a&gt;&lt;/p&gt;'
+    + '&lt;p&gt;Cô Huyền&lt;/p&gt;&lt;p style="font-size:13px;color:#8a6474"&gt;Mở link bằng Chrome hoặc Safari. Không muốn nhận mail nhắc, em bỏ chọn ô "Gửi mail nhắc" ở trang danh sách đề.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;';
+  MailApp.sendEmail({ to: mail, subject: nghi + ' ngày rồi em chưa luyện TOEIC, vào học tiếp nhé', htmlBody: html, name: 'Ms. Ngọc Huyền',
+    body: 'Chào ' + t + ', đã ' + nghi + ' ngày em chưa vào luyện đề. Vào học tiếp nhé: ' + LINK + ' (mở bằng Chrome hoặc Safari). Cô Huyền' });
+}
+
+function soNgay(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
+function chuoi(days, last) {
+  var co = {}; days.forEach(function (d) { co[d] = 1; });
+  var n = 0, d = new Date(last + 'T00:00:00Z');
+  while (co[d.toISOString().slice(0, 10)]) { n++; d.setUTCDate(d.getUTCDate() - 1); }
+  return n;
+}
+function docHet(bang) {
+  var ra = [], trang = '';
+  do {
+    var u = 'https://firestore.googleapis.com/v1/projects/' + DU_AN + '/databases/(default)/documents/' + bang + '?pageSize=300' + (trang ? '&amp;pageToken=' + encodeURIComponent(trang) : '');
+    var r = UrlFetchApp.fetch(u, { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('Không đọc được ' + bang + ' (mã ' + r.getResponseCode() + '): ' + r.getContentText().slice(0, 300));
+    var j = JSON.parse(r.getContentText());
+    (j.documents || []).forEach(function (d) { var o = giaTri({ mapValue: { fields: d.fields || {} } }); o._id = decodeURIComponent(d.name.split('/').pop()); ra.push(o); });
+    trang = j.nextPageToken || '';
+  } while (trang);
+  return ra;
+}
+function giaTri(v) {
+  if ('mapValue' in v) { var o = {}, f = v.mapValue.fields || {}; for (var k in f) o[k] = giaTri(f[k]); return o; }
+  if ('arrayValue' in v) return (v.arrayValue.values || []).map(giaTri);
+  if ('integerValue' in v) return Number(v.integerValue);
+  if ('nullValue' in v) return null;
+  for (var x in v) return v[x];
+}
+</pre><pre id="c3" class="hide">{
+  "timeZone": "Asia/Ho_Chi_Minh",
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/datastore",
+    "https://www.googleapis.com/auth/script.external_request",
+    "https://www.googleapis.com/auth/script.scriptapp",
+    "https://www.googleapis.com/auth/script.send_mail",
+    "https://www.googleapis.com/auth/userinfo.email"
+  ]
+}
+</pre></div>
 </div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,doc,getDoc,setDoc,serverTimestamp,collection,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyACo9wh9u1VZdBKh3cNVfdO7L3qZ_aOIsI",authDomain:"my-english-workspace-cf8d7.firebaseapp.com",projectId:"my-english-workspace-cf8d7",storageBucket:"my-english-workspace-cf8d7.firebasestorage.app",messagingSenderId:"989721870907",appId:"1:989721870907:web:e25d3c69a8e682d399d21e"}),auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id),REF=doc(db,"ets_secret","ets2027");
-const SALT="Bg8Fl8tXstQ++kGOSprQmQ==",CHECK="JzebCBzN27Ux+uhc.QHTeyEVTROpsawoJT+YlguL3mbAH+Q==",b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const SALT="Bg8Fl8tXstQ++kGOSprQmQ==",CHECK="v5nh6+jQ/CwceZyz.vX0FrtaKiYnH9xIaG9jubTcQIl3q5g==",b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function good(c){try{const k=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(SALT),iterations:150000,hash:"SHA-256"},await crypto.subtle.importKey("raw",new TextEncoder().encode(c),"PBKDF2",false,["deriveKey"]),{name:"AES-GCM",length:256},false,["decrypt"]);const [i,t]=CHECK.split(".");await crypto.subtle.decrypt({name:"AES-GCM",iv:b(i)},k,b(t));return true}catch(e){return false}}
 $("lf").onsubmit=async e=>{e.preventDefault();$("lb").disabled=true;$("lm").textContent="";try{await signInWithEmailAndPassword(auth,$("le").value.trim(),$("lp").value)}catch(x){$("lm").textContent=x.code==="auth/network-request-failed"?"Mất mạng, cô thử lại.":"Sai email hoặc mật khẩu."}$("lb").disabled=false};
 $("out").onclick=()=>signOut(auth);
 onAuthStateChanged(auth,async u=>{const v=x=>{$("loginBox").classList.toggle("hide",x);$("app").classList.toggle("hide",!x);$("out").classList.toggle("hide",!x)};if(!u)return v(false);
- try{const p=await getDoc(doc(db,"users",u.uid));if(!p.exists()||p.data().role!=="teacher")throw 0}catch(e){$("lm").textContent="Tài khoản này không phải giáo viên.";await signOut(auth);return}v(true);state()});
+ try{const p=await getDoc(doc(db,"users",u.uid));if(!p.exists()||p.data().role!=="teacher")throw 0}catch(e){$("lm").textContent="Tài khoản này không phải giáo viên.";await signOut(auth);return}v(true);state();prog()});
 async function state(){try{const s=await getDoc(REF);$("ks").textContent=!s.exists()?"Chưa cài mã, học viên chưa mở được đề.":await good(s.data().code)?"Đã cài mã, học viên mở được đề.":"Mã đang lưu không đúng, cô dán lại."}catch(e){$("ks").textContent="Không đọc được cài đặt ("+e.code+")."}}
 $("kb").onclick=async()=>{const c=$("kc").value.trim(),m=$("km");m.className="msg bad";m.textContent="Đang kiểm tra…";if(!await good(c)){m.textContent="Mã chưa đúng. Cô chép lại đúng dòng mã, không thừa chữ.";return}
  try{await setDoc(REF,{code:c,updatedAt:serverTimestamp()});$("kc").value="";m.className="msg ok";m.textContent="Đã lưu.";state()}catch(e){m.textContent="Không lưu được ("+e.code+")."}};
+const esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+document.querySelectorAll("[data-cp]").forEach(b=>b.onclick=async()=>{const t=$(b.dataset.cp),o=b.textContent;try{await navigator.clipboard.writeText(t.textContent);b.textContent="Đã chép ✓"}catch(e){t.classList.remove("hide");b.textContent="Cô bôi đen rồi chép ở dưới"}setTimeout(()=>b.textContent=o,2500)});
+const day=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Asia/Ho_Chi_Minh"}),bk=(s,n)=>{const d=new Date(s+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)},gap=a=>Math.round((new Date(day())-new Date(a))/864e5);
+const stk=L=>{const D=new Set(L||[]);let k=D.has(day())?0:1,n=0;while(D.has(bk(day(),k))){n++;k++}return n};
+async function prog(){$("ps").textContent="Đang tải…";try{
+  const nm={};for(const c of ["t500_students","ets_students"]){try{(await getDocs(collection(db,c))).docs.forEach(d=>{const v=d.data();nm[d.id.toLowerCase()]={n:v.name||"",x:!!v.locked||!!(v.until&&v.until.toMillis&&v.until.toMillis()<Date.now())}})}catch(e){}}
+  const P=(await getDocs(collection(db,"ets27_progress"))).docs.map(d=>({id:d.id,...d.data()})).filter(p=>!p.gv).sort((a,b)=>String(b.last||"").localeCompare(String(a.last||"")));
+  const seen=new Set(P.map(p=>p.id)),no=Object.entries(nm).filter(([e,v])=>!v.x&&!seen.has(e));
+  $("ps").innerHTML=P.length?`${P.length} em đã vào học.${no.length?` <details style="display:inline-block"><summary>${no.length} em trong danh sách chưa vào lần nào</summary>${no.map(([e,v])=>esc(v.n||e)).join(", ")}</details>`:""}`:"Chưa có em nào vào học.";
+  $("pt").classList.toggle("hide",!P.length);
+  const S=(p,k)=>{let d=0,c=0,t=0;for(let i=1;i<=10;i++){const x=(p.sum||{})[k+i];if(x&&x.d){t++;d+=x.d;c+=x.c||0}}return d?`${d} câu · ${t} đề<div class="n">đúng ${Math.round(c/d*100)}%</div>`:"–"};
+  $("pb").innerHTML=P.map(p=>{const g=p.last?gap(p.last):null;return `<tr><td><div class="e">${esc((nm[p.id]||{}).n||p.name||p.id)}</div><div class="n">${esc(p.id)}</div></td><td>🔥 ${stk(p.days)}</td><td>${g==null?"–":g<=0?"Hôm nay":g===1?"Hôm qua":`<span class="${g>=3?"tag off":""}">${g} ngày trước</span>`}</td><td>${S(p,"l")}</td><td>${S(p,"r")}</td><td>${p.nhac===false?"Đã tắt":"Bật"}</td></tr>`}).join("");
+  const W=P.filter(p=>p.last&&gap(p.last)>=3&&!(nm[p.id]||{x:1}).x&&p.nhac!==false).map(p=>p.id),a=$("pm");a.style.display=W.length?"inline-block":"none";
+  if(W.length)a.href="https://mail.google.com/mail/?view=cm&fs=1&bcc="+encodeURIComponent(W.join(","))+"&su="+encodeURIComponent("Vào luyện TOEIC tiếp nhé các em")+"&body="+encodeURIComponent("Chào em,\n\nMấy ngày rồi cô chưa thấy em vào luyện đề. Em làm vài câu hôm nay để giữ nhịp học nhé:\nhttps://phamthingochuyen891997-jpg.github.io/ets2027-toeic/\n\nCô Huyền");
+ }catch(e){$("ps").textContent=e.code==="permission-denied"?"Chưa dán Rules nên chưa có tiến độ. Cô làm phần 1 ở mục Cài đặt một lần bên dưới.":"Không tải được ("+(e.code||e)+")."}}
+$("pr").onclick=prog;
 </script></body></html>

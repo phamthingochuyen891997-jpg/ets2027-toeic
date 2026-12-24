@@ -19,12 +19,16 @@ h1{font-size:1.5rem;margin:12px 0 4px;letter-spacing:-.01em}p{margin:0 0 14px;co
 .t{display:grid;grid-template-columns:minmax(74px,1fr) minmax(0,200px) minmax(0,200px);align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}.t h2{font:800 22px "Playfair Display",Georgia,serif;color:var(--deep);margin:0}
 .t a{border-radius:12px;padding:12px 6px;font-weight:700;text-align:center;font-size:16px;color:#fff;text-decoration:none}.t .l{background:linear-gradient(135deg,#1b5f88,#2a86ba)}.t .r{background:linear-gradient(135deg,#8E1446,#C41F63)}
 .t a:focus-visible,.gbtn:focus-visible{outline:3px solid #ffb020;outline-offset:3px}.foot{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;border-top:1px solid var(--line);padding-top:14px;font-size:.88rem;color:var(--muted)}.foot span{word-break:break-all}.foot a{color:var(--accent)}
+.t a small{display:block;font-weight:400;font-size:12.5px;opacity:.95;margin-top:2px}
+.ck{background:#FFF1F6;border:1px solid var(--line);border-radius:18px;padding:16px;margin:16px 0 18px}.ck1{display:flex;align-items:center;gap:14px;font-size:15px;line-height:1.45}.ck1 b{font:800 34px/1 "Playfair Display",Georgia,serif;color:var(--deep);white-space:nowrap}.ck1 small{color:var(--muted);display:block}
+.ck2{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:14px 0 10px}.ck2 i{font-style:normal;font-size:12.5px;text-align:center;color:var(--muted)}.ck2 u{display:grid;place-items:center;text-decoration:none;width:32px;height:32px;margin:0 auto 4px;border-radius:50%;background:#fff;border:2px solid var(--line);color:#fff;font-weight:700}.ck2 .on u{background:#C41F63;border-color:#C41F63}.ck2 .now{font-weight:700;color:var(--deep)}.ck2 .now u{border-color:#C41F63}
+.ck3{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;font-size:13.5px;color:var(--muted)}.ck3 label{display:flex;gap:8px;align-items:center;min-height:32px;cursor:pointer}.ck3 input{width:18px;height:18px;accent-color:#C41F63}
 .bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:14px 0 8px}.bar i{display:block;height:100%;width:0;background:var(--accent)}.ok{width:60px;height:60px;margin:0 auto 6px;border-radius:50%;background:#1E7A4D;color:#fff;display:grid;place-items:center;font-size:32px;font-weight:900}
 </style></head><body>
 <div class="box" id="box"><img class="logo" src="icons/icon-192.png" alt=""><div class="wait" style="margin-top:12px">Đang mở trang…</div></div>
 <script>
 (function(){
-const SALT="Bg8Fl8tXstQ++kGOSprQmQ==", ITER=150000, CHECK="JzebCBzN27Ux+uhc.QHTeyEVTROpsawoJT+YlguL3mbAH+Q==";
+const SALT="Bg8Fl8tXstQ++kGOSprQmQ==", ITER=150000, CHECK="v5nh6+jQ/CwceZyz.vX0FrtaKiYnH9xIaG9jubTcQIl3q5g==";
 const CFG={apiKey:"AIzaSyACo9wh9u1VZdBKh3cNVfdO7L3qZ_aOIsI",authDomain:"my-english-workspace-cf8d7.firebaseapp.com",projectId:"my-english-workspace-cf8d7",storageBucket:"my-english-workspace-cf8d7.firebasestorage.app",messagingSenderId:"989721870907",appId:"1:989721870907:web:e25d3c69a8e682d399d21e"};
 const G="https://www.gstatic.com/firebasejs/10.12.2/";
 const ZALO="0779 693 605", RECHECK=20*60*1000;
@@ -39,16 +43,70 @@ async function pull(name,raw,on){const r=await fetch("d/"+name+".enc",{cache:"no
   const total=+r.headers.get("content-length")||0;let got=0,parts=[];const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;on&&total&&on(Math.min(1,got/total))}
   const buf=new Uint8Array(await new Blob(parts).arrayBuffer());return crypto.subtle.decrypt({name:"AES-GCM",iv:buf.subarray(0,12)},await imp(raw),buf.subarray(12))}
 const PICK=(/[?&]b=((?:listening|reading)-(?:10|[1-9]))(?:&|$)/.exec(location.search)||[])[1];
+/* ---------- tiến độ theo Gmail + chuỗi ngày học ---------- */
+const CL=window.CL=(()=>{
+  const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},d:k=>{try{localStorage.removeItem(k)}catch(e){}},j:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}};
+  const NG="mnh-nghe-ets27",SUB=["ans","open","notes","tnotes","hl","know"],PARTS=["nghe",...Array.from({length:10},(_,i)=>"r"+(i+1))];
+  const me=()=>{try{return JSON.parse(sessionStorage.getItem("etsg27")||"{}")}catch(e){return {}}};
+  const day=(d=new Date())=>d.toLocaleDateString("sv-SE",{timeZone:"Asia/Ho_Chi_Minh"});
+  const back=(s,n)=>{const d=new Date(s+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-n);return d.toISOString().slice(0,10)};
+  const keys=p=>p==="nghe"?[NG]:SUB.map(k=>`rt27-${p.slice(1)}:${k}`);
+  const partOf=k=>k===NG?"nghe":(m=>m&&SUB.includes(m[2])?"r"+m[1]:null)(/^rt27-(\d+):(\w+)$/.exec(k));
+  const empty=v=>v==null||v==="{}"||v==="[]"||v==="null";
+  const snap=p=>{const o={};keys(p).forEach(k=>{const v=ls.g(k);if(!empty(v))o[k]=v});return o};
+  const put=(p,o)=>keys(p).forEach(k=>k in o?ls.s(k,o[k]):ls.d(k));
+  const T=()=>ls.j("ets27:t",{}),setT=(p,o)=>{const t=T();t[p]={...t[p],...o};ls.s("ets27:t",JSON.stringify(t))};
+  const M=()=>ls.j("ets27:m",{}),setM=m=>ls.s("ets27:m",JSON.stringify(m));
+  function mix(a,b){if(Array.isArray(a)&&Array.isArray(b)){const s=new Set(a.map(x=>JSON.stringify(x)));return [...a,...b.filter(x=>!s.has(JSON.stringify(x)))]}
+    if(a&&b&&typeof a==="object"&&typeof b==="object"&&!Array.isArray(a)&&!Array.isArray(b)){const o={...b};for(const k in a)o[k]=k in b?mix(a[k],b[k]):a[k];return o}return a}
+  const union=(a,b)=>{const o={...b};for(const k in a){try{o[k]=k in b?JSON.stringify(mix(JSON.parse(a[k]),JSON.parse(b[k]))):a[k]}catch(e){o[k]=a[k]}}return o};
+  // hai em dùng chung một máy: cất bài của em trước, lấy lại bài của em đang đăng nhập
+  function own(mail){if(!mail)return;const o=ls.g("ets27:own");if(o===mail)return;
+    if(o){const b={t:T(),m:M(),p:{}};PARTS.forEach(p=>b.p[p]=snap(p));ls.s("ets27:bak:"+o,JSON.stringify(b));PARTS.forEach(p=>put(p,{}));ls.d("ets27:t");ls.d("ets27:m");
+      const r=ls.j("ets27:bak:"+mail,null);if(r){PARTS.forEach(p=>put(p,r.p[p]||{}));ls.s("ets27:t",JSON.stringify(r.t||{}));setM(r.m||{})}}
+    ls.s("ets27:own",mail)}
+  let cn=null;const pulled=new Set();
+  function con(){return cn||(cn=(async()=>{const f=await loadFb();await f.auth.authStateReady();const u=f.auth.currentUser,e=me().e;if(!u||(u.email||"").toLowerCase()!==e)throw new Error("noauth");const F=f.F,main=F.doc(f.db,"ets27_progress",e);return {F,e,main,part:p=>F.doc(f.db,"ets27_progress",e,"data",p)}})().catch(e=>{cn=null;throw e}))}
+  async function pull(p){const c=await con(),x=await c.F.getDoc(c.part(p));let r="local";
+    if(x.exists()){const d=x.data(),L=T()[p],a=snap(p),has=Object.keys(a).length>0;let b={};try{b=JSON.parse(d.j)}catch(e){}
+      if(!has||(L&&d.t>(L.t||0))){put(p,b);setT(p,{t:d.t,s:d.t});r="cloud"}
+      else if(!L||(L.s||0)<d.t){put(p,union(a,b));setT(p,{t:Date.now(),s:d.t});r="mix"}
+      else setT(p,{s:d.t})}
+    pulled.add(p);return r}
+  async function push(p,sum){const c=await con();let r="";if(!pulled.has(p))r=await pull(p);
+    const o=snap(p),L=T()[p]||{},t=L.t||Date.now();let j=JSON.stringify(o);if(j.length>9e5){for(const k in o)if(/:hl$/.test(k))delete o[k];j=JSON.stringify(o)}
+    if(Object.keys(o).length||L.s){await c.F.setDoc(c.part(p),{j,t,email:c.e,updatedAt:c.F.serverTimestamp()});setT(p,{t,s:t})}
+    if(sum)await meta({sum});return r}
+  async function meta(o){const c=await con(),m=M();const v={email:c.e,name:me().n||"",updatedAt:c.F.serverTimestamp(),...o};if(me().t)v.gv=true;await c.F.setDoc(c.main,v,{merge:true});return m}
+  async function studied(){const m=M(),d=day();if((m.days||[]).includes(d)&&m.sd===d)return 0;m.days=[...new Set([...(m.days||[]),d])].sort().slice(-400);m.last=d;const first=!m.fd||m.fd!==d;m.fd=d;setM(m);
+    try{const c=await con();await meta({days:c.F.arrayUnion(...m.days.slice(-30)),last:d});const n=M();n.sd=d;setM(n)}catch(e){}return first?streak(m.days).n:0}
+  async function load(){const c=await con(),x=await c.F.getDoc(c.main),m=M();if(x.exists()){const d=x.data();m.days=[...new Set([...(m.days||[]),...(d.days||[])])].sort().slice(-400);m.last=m.days[m.days.length-1]||"";m.sum={...(d.sum||{}),...(m.sum||{})};for(const k in d.sum||{})if(((m.sum[k]||{}).at||0)<(d.sum[k].at||0))m.sum[k]=d.sum[k];m.nhac=d.nhac!==false;setM(m)}return m}
+  async function flush(){for(const p of PARTS){const L=T()[p],h=Object.keys(snap(p)).length;if(h&&(!L||(L.t||0)>(L.s||0)))await push(p,M().sum&&M().sum[p]?{[p]:M().sum[p]}:null)}}
+  function streak(days){const D=new Set(days||[]),t=day();let k=D.has(t)?0:1,n=0;while(D.has(back(t,k))){n++;k++}
+    let best=0,c=0,pr="";[...D].sort().forEach(d=>{c=pr&&back(d,1)===pr?c+1:1;pr=d;if(c>best)best=c});return {n,today:D.has(t),best}}
+  return {ls,me,day,back,partOf,snap,T,setT,M,setM,own,pull,push,meta,studied,load,flush,streak,pulled}})();
+async function pullFirst(p){try{CL.own(CL.me().e);await Promise.race([CL.pull(p),new Promise((_,r)=>setTimeout(()=>r(new Error("chậm")),6000))])}catch(e){}}
+function streakBox(m,state){const k=CL.streak(m.days),D=new Set(m.days||[]),t=CL.day(),W=Array.from({length:7},(_,i)=>CL.back(t,6-i)),N=["CN","T2","T3","T4","T5","T6","T7"];
+  return `<div class="ck"><div class="ck1"><b>🔥 ${k.n}</b><span>${k.n?(k.today?"ngày học liên tiếp. Hôm nay em học rồi.":"ngày liên tiếp. Học hôm nay để giữ chuỗi nhé."):"Làm một câu bất kỳ hôm nay để bắt đầu chuỗi."}${k.best>k.n?` <small>Dài nhất: ${k.best} ngày</small>`:""}</span></div>
+  <div class="ck2">${W.map(d=>`<i class="${D.has(d)?"on":""}${d===t?" now":""}"><u>${D.has(d)?"✓":""}</u>${N[new Date(d+"T12:00:00Z").getUTCDay()]}</i>`).join("")}</div>
+  <div class="ck3"><span id="ckS">${state}</span><label><input type="checkbox" id="ckN" ${m.nhac===false?"":"checked"}> Gửi mail nhắc khi em nghỉ 3 ngày</label></div></div>`}
+const doneTxt=x=>x&&x.d?`<small>${x.d}/100 câu${x.d>=20?` · đúng ${Math.round(x.c/x.d*100)}%`:""}</small>`:"";
+function fillHub(m,state){const b=document.getElementById("ckBox");if(!b)return;b.innerHTML=streakBox(m,state);document.querySelectorAll("[data-sum]").forEach(e=>e.innerHTML=doneTxt((m.sum||{})[e.dataset.sum]));
+  document.getElementById("ckN").onchange=async e=>{const v=e.target.checked,o=CL.M();o.nhac=v;CL.setM(o);const s=document.getElementById("ckS");try{await CL.meta({nhac:v});s.textContent=v?"Đã bật mail nhắc.":"Đã tắt mail nhắc."}catch(x){e.target.checked=!v;s.textContent="Chưa lưu được, em thử lại nhé."}}}
+async function hubSync(){CL.own(CL.me().e);fillHub(CL.M(),"Đang đồng bộ…");
+  try{let m=await CL.load();fillHub(m,"☁ Tiến độ lưu theo Gmail của em");await CL.flush();const o=CL.M();if((o.days||[]).length)await CL.meta({days:(await loadFb()).F.arrayUnion(...o.days.slice(-30)),last:o.days[o.days.length-1]})}
+  catch(e){fillHub(CL.M(),"📱 Tiến độ đang lưu trên máy này")}}
 function hub(){const g=JSON.parse(st.get("etsg27")||"{}");box().className="box hub";
-  box().innerHTML=`<h1>TOEIC ETS 2027</h1><p>Listening có luyện đề, nghe từng câu, điền từ, chép chính tả, từ vựng và thi thật. Reading có dịch, giải thích, từ vựng, chế độ học sinh/giáo viên và đồng hồ 75 phút.</p>`+Array.from({length:10},(_,i)=>i+1).map(n=>`<div class="t"><h2>Test ${n}</h2><a class="l" href="?b=listening-${n}">Listening</a><a class="r" href="?b=reading-${n}">Reading</a></div>`).join("")+`<div class="foot"><span>${esc(g.n||"")}${g.e&&g.e!==g.n?" · "+esc(g.e):""}</span>${g.t?'<a href="quan-ly.html">Quản lý</a>':""}<a href="?dangxuat=1">Đăng xuất</a></div>`}
+  box().innerHTML=`<h1>TOEIC ETS 2027</h1><p>Listening có luyện đề, nghe từng câu, điền từ, chép chính tả, từ vựng và thi thật. Reading có dịch, giải thích, từ vựng, chế độ học sinh/giáo viên và đồng hồ 75 phút.</p>`+`<div id="ckBox"></div>`+Array.from({length:10},(_,i)=>i+1).map(n=>`<div class="t"><h2>Test ${n}</h2><a class="l" href="?b=listening-${n}">Listening<span data-sum="l${n}"></span></a><a class="r" href="?b=reading-${n}">Reading<span data-sum="r${n}"></span></a></div>`).join("")+`<div class="foot"><span>${esc(g.n||"")}${g.e&&g.e!==g.n?" · "+esc(g.e):""}</span>${g.t?'<a href="quan-ly.html">Quản lý</a>':""}<a href="?dangxuat=1">Đăng xuất</a></div>`}
+const PAGE="(function(){const CL=window.CL;if(!CL)return;const P=__PART__,isR=P!==\"nghe\";\nconst pick=()=>{try{if(isR){const o=CL.snap(P),k=\"rt27-\"+P.slice(1)+\":\";return (o[k+\"ans\"]||\"\")+(o[k+\"know\"]||\"\")}const s=JSON.parse(CL.snap(\"nghe\")[\"mnh-nghe-ets27\"]||\"{}\");return JSON.stringify([s.ans,s.gap,s.dict,s.srs,(s.exams||[]).length])}catch(e){return \"\"}};\nfunction sum(){const at=Date.now();try{if(isR){const a=JSON.parse(CL.snap(P)[\"rt27-\"+P.slice(1)+\":ans\"]||\"{}\"),K={};P5.forEach(r=>K[r[0]]=r[3]);[...SETS6,...SETS7].forEach(s=>s.qs.forEach(q=>K[q.n]=q.ans));let d=0,c=0;for(const n in a){d++;if(a[n]===K[n])c++}return {[P]:{d,c,at}}}\n  const s=JSON.parse(CL.snap(\"nghe\")[\"mnh-nghe-ets27\"]||\"{}\"),a=s.ans||{},o={};D.items.forEach(i=>(i.qs||[]).forEach(q=>{const v=a[i.id+\":\"+q.n];if(v!=null){const x=o[\"l\"+i.t]||(o[\"l\"+i.t]={d:0,c:0,at});x.d++;if(v===q.a)x.c++}}));return o}catch(e){return {}}}\nlet base=pick(),timer=0,busy=false,dirty=false;\nfunction note(t){let b=document.getElementById(\"ckNote\");if(!b){b=document.createElement(\"div\");b.id=\"ckNote\";b.setAttribute(\"role\",\"status\");b.style.cssText=\"position:fixed;left:50%;transform:translateX(-50%);top:calc(12px + env(safe-area-inset-top,0px));z-index:9999;background:#2b1420;color:#fff;border-radius:999px;padding:11px 20px;font:700 15px/1.4 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35);max-width:92vw;text-align:center\";document.body.appendChild(b)}b.textContent=t;b.hidden=false;clearTimeout(note.h);note.h=setTimeout(()=>b.hidden=true,4200)}\nasync function go(){clearTimeout(timer);timer=0;if(busy||!dirty)return;busy=true;dirty=false;\n  const now=pick(),st=now!==base;base=now;const s=sum(),m=CL.M();m.sum={...(m.sum||{}),...s};CL.setM(m);\n  if(st){const f=CL.streak([...(m.days||[]),CL.day()]),first=!(m.days||[]).includes(CL.day());if(first)note(\"🔥 Chuỗi \"+f.n+\" ngày học. Giữ nhịp nhé!\");CL.studied().catch(()=>{})}\n  try{const r=await CL.push(P,s);if(r===\"cloud\"||r===\"mix\"){note(\"Đã lấy bài làm từ máy khác của em…\");setTimeout(()=>location.reload(),900)}}catch(e){}\n  busy=false;if(dirty)timer=setTimeout(go,8000)}\nconst S=window.__setItem||(window.__setItem=Storage.prototype.setItem);\nStorage.prototype.setItem=function(k,v){let ch=false;if(this===localStorage&&CL.partOf(k)===P)ch=this.getItem(k)!==String(v);S.call(this,k,v);if(ch&&!window.__pulling){CL.setT(P,{t:Date.now()});dirty=true;if(!timer)timer=setTimeout(go,4000)}};\ndocument.addEventListener(\"visibilitychange\",()=>{if(document.visibilityState===\"hidden\")go()});\nwindow.addEventListener(\"pagehide\",()=>go());\ndocument.addEventListener(\"click\",e=>{const a=e.target.closest(\"#mnh-back,a[href='./']\");if(!a||!dirty)return;e.preventDefault();e.stopPropagation();Promise.race([go(),new Promise(r=>setTimeout(r,1800))]).then(()=>location.href=a.href)},true);\n})();\n";
 async function open(){
-  if(!PICK){hub();return}
+  if(!PICK){hub();hubSync();return}
   const raw=b64(JSON.parse(st.get("etsg27")).k),[k,n]=PICK.split("-");
   box().innerHTML=`${LOGO}<h1>Test ${n} · ${k==="listening"?"Listening":"Reading"}</h1><div class="bar"><i id="bi"></i></div><div class="wait" id="bt">Đang tải bài…</div>`;
   const show=p=>{const i=document.getElementById("bi");if(i)i.style.width=Math.round(p*100)+"%";const t=document.getElementById("bt");if(t)t.textContent="Đang tải bài… "+Math.round(p*100)+"%"};
-  try{const L=k==="listening";const h=await pull(L?"nghe":PICK,raw,show);
+  try{const L=k==="listening";const pt=L?"nghe":"r"+n;const [h]=await Promise.all([pull(L?"nghe":PICK,raw,show),pullFirst(pt)]);
     if(L){window.__T=+n;window.__F=async f=>new Blob([await pull("a/"+f,raw)],{type:f.endsWith(".mp3")?"audio/mpeg":"image/jpeg"})}
-    const html=new TextDecoder().decode(h);document.open();document.write(html);document.close()}
+    let html=new TextDecoder().decode(h);{const i=html.lastIndexOf("</body>");html=html.slice(0,i)+"<script>"+PAGE.replace("__PART__",JSON.stringify(pt))+"<\/script>"+html.slice(i)}document.open();document.write(html);document.close()}
   catch(e){box().innerHTML=`${LOGO}<h1>Chưa tải được bài</h1><p>Mạng yếu hoặc bị ngắt giữa chừng. Em kiểm tra mạng rồi tải lại.</p><button class="gbtn" onclick="location.reload()">Tải lại</button><div class="alt"><a href="./">Về danh sách đề</a></div>`}}
 const G_ICON='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.5z"/></svg>';
 const box=()=>document.getElementById("box");
@@ -78,7 +136,7 @@ function errMsg(e){const c=e&&e.code||"";
 function loginView(msg,force){
   box().innerHTML=`${LOGO}<h1>TOEIC ETS 2027</h1><p>10 đề Listening &amp; Reading · có audio, dịch, giải thích và từ vựng tiếng Việt.<br>Đăng nhập bằng <b>đúng Gmail em đã đăng ký</b> với cô.</p>${inappHTML(force)}
   <button class="gbtn" id="gg">${G_ICON}<span>Đăng nhập bằng Google</span></button><div class="err" id="err">${msg||""}</div>
-  <div class="save">📱 Bài làm và ghi chú chỉ lưu trên máy em đang dùng, đổi máy sẽ không thấy lại.</div>
+  <div class="save">💾 Tiến độ và <b>chuỗi ngày học</b> lưu theo Gmail của em.</div>
   <div class="alt"><a href="https://zalo.me/0779693605" target="_blank" rel="noopener">Zalo cô Huyền</a></div>`;
   document.getElementById("gg").onclick=()=>signIn();wireCopy();}
 function deniedView(mail,reason){
